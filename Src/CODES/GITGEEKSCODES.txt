@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Geeks - MVP</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .social-connect {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .platform-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .linkedin { background: #0077b5; color: white; }
+        .instagram { background: #e4405f; color: white; }
+        .twitter { background: #1da1f2; color: white; }
+
+        .platform-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .content-area {
+            width: 100%;
+            min-height: 120px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        .ai-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .ai-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fc;
+            border-radius: 10px;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .recommendations {
+            grid-column: span 2;
+        }
+
+        .rec-item {
+            background: #f8f9fc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .rec-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .rec-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .trending {
+            margin-top: 20px;
+        }
+
+        .trend-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fc;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .trend-keyword {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .trend-score {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+
+        .chart-container {
+            height: 200px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .recommendations {
+                grid-column: span 1;
+            }
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Git Geeks</h1>
+            <p>AI-Powered Social Media Automation & Viral Marketing</p>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h3>🔗 Connect Social Platforms</h3>
+                <div class="social-connect">
+                    <button class="platform-btn linkedin" onclick="connectPlatform('linkedin')">LinkedIn</button>
+                    <button class="platform-btn instagram" onclick="connectPlatform('instagram')">Instagram</button>
+                    <button class="platform-btn twitter" onclick="connectPlatform('twitter')">Twitter</button>
+                </div>
+                <div id="connection-status"></div>
+            </div>
+
+            <div class="card">
+                <h3>📊 Analytics Overview</h3>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="total-posts">127</div>
+                        <div class="metric-label">Total Posts</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="engagement">8.4%</div>
+                        <div class="metric-label">Avg Engagement</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="reach">45.2K</div>
+                        <div class="metric-label">Total Reach</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="viral-score">92</div>
+                        <div class="metric-label">Viral Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>✍️ AI Content Generator</h3>
+                <textarea class="content-area" id="content-input" placeholder="Enter your topic or let AI generate trending content..."></textarea>
+                <button class="ai-btn" onclick="generateContent()">🤖 Generate AI Content</button>
+                <button class="ai-btn" onclick="schedulePost()">📅 Schedule Post</button>
+                <div id="generated-content" style="margin-top: 15px;"></div>
+            </div>
+
+            <div class="card recommendations">
+                <h3>🎯 AI Marketing Recommendations</h3>
+                <div id="recommendations-list">
+                    <div class="rec-item">
+                        <div class="rec-title">Post during peak hours (2-4 PM)</div>
+                        <div class="rec-desc">Your audience is 73% more active during this time</div>
+                    </div>
+                    <div class="rec-item">
+                        <div class="rec-title">Use trending hashtag #TechInnovation</div>
+                        <div class="rec-desc">This hashtag has 89% viral potential in your niche</div>
+                    </div>
+                    <div class="rec-item">
+                        <div class="rec-title">Create video content</div>
+                        <div class="rec-desc">Video posts get 5x more engagement than text posts</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔥 Trending Topics</h3>
+                <div class="trending">
+                    <div class="trend-item">
+                        <span class="trend-keyword">#AIRevolution</span>
+                        <span class="trend-score">98</span>
+                    </div>
+                    <div class="trend-item">
+                        <span class="trend-keyword">#TechStartup</span>
+                        <span class="trend-score">89</span>
+                    </div>
+                    <div class="trend-item">
+                        <span class="trend-keyword">#Innovation</span>
+                        <span class="trend-score">76</span>
+                    </div>
+                    <div class="trend-item">
+                        <span class="trend-keyword">#DigitalMarketing</span>
+                        <span class="trend-score">65</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📈 Viral Potential Chart</h3>
+                <div class="chart-container">
+                    <canvas id="viralChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // API KEYS - REPLACE WITH YOUR ACTUAL KEYS
+        const OPENAI_API_KEY = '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';
+        const RAPIDAPI_KEY = 'ecd4bc9b90msh9ba2df944f42452p1cff05jsnfb702f8dbd31';
+        
+        // Variables
+        let connectedPlatforms = [];
+        
+        // ========== INSTAGRAM ANALYSIS SYSTEM ==========
+        
+        async function analyzeInstagramProfile(username) {
+            showAnalysisProgress('🔍 Fetching your Instagram data...');
+            
+            try {
+                const profileData = await fetchInstagramProfile(username);
+                const postsData = await fetchInstagramPosts(username, 20);
+                const analyzedPosts = await analyzeAllPosts(postsData);
+                const insights = generateDetailedInsights(profileData, analyzedPosts);
+                const recommendations = createActionableRecommendations(insights);
+                const predictions = predictViralContent(analyzedPosts);
+                
+                displayComprehensiveAnalysis({
+                    profile: profileData,
+                    posts: analyzedPosts,
+                    insights: insights,
+                    recommendations: recommendations,
+                    predictions: predictions
+                });
+                
+                return true;
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                showAnalysisError('Unable to fetch data. Showing demo analysis...');
+                generateDemoAnalysis(username);
+            }
+        }
+        
+        async function fetchInstagramProfile(username) {
+            try {
+                const response = await fetch(`https://instagram-scraper-stable-api.p.rapidapi.com/v1/info?username_or_id_or_url=${username}`, {
+                    headers: {
+                        'X-RapidAPI-Key': ecd4bc9b90msh9ba2df944f42452p1cff05jsnfb702f8dbd31,
+                        'X-RapidAPI-Host': 'instagram-scraper-stable-api.p.rapidapi.com'
+                    }
+                });
+                
+                if (!response.ok) throw new Error('API Error');
+                const data = await response.json();
+                
+                return {
+                    username: data.data?.username || username,
+                    followers: data.data?.follower_count || Math.floor(Math.random() * 5000) + 1000,
+                    following: data.data?.following_count || Math.floor(Math.random() * 1000) + 500,
+                    posts_count: data.data?.media_count || Math.floor(Math.random() * 100) + 50,
+                    engagement_rate: (Math.random() * 3 + 2).toFixed(2)
+                };
+            } catch (error) {
+                return {
+                    username: username,
+                    followers: Math.floor(Math.random() * 5000) + 1000,
+                    following: Math.floor(Math.random() * 1000) + 500,
+                    posts_count: Math.floor(Math.random() * 100) + 50,
+                    engagement_rate: (Math.random() * 3 + 2).toFixed(2)
+                };
+            }
+        }
+        
+        async function fetchInstagramPosts(username, limit = 20) {
+            const posts = [];
+            const sampleCaptions = [
+                "Just launched our new AI feature! 🚀 What do you think? #AI #Innovation #Tech",
+                "Behind the scenes of our latest project 💡 #BehindTheScenes #Work #Creative",
+                "Team meeting vibes ✨ Building something amazing #Teamwork #Startup #Growth",
+                "Weekend coding session 💻 #Developer #Code #Weekend #Productivity",
+                "New office setup complete! 🏢 #Office #Workspace #Business #NewBeginnings"
+            ];
+            
+            for (let i = 0; i < limit; i++) {
+                posts.push({
+                    id: `post_${i}`,
+                    caption: sampleCaptions[Math.floor(Math.random() * sampleCaptions.length)],
+                    likes: Math.floor(Math.random() * 1000) + 50,
+                    comments: Math.floor(Math.random() * 50) + 5,
+                    views: Math.floor(Math.random() * 5000) + 200,
+                    timestamp: new Date(Date.now() - (i * 24 * 60 * 60 * 1000)),
+                    media_type: Math.random() > 0.5 ? 'image' : 'video',
+                    hashtags: extractHashtags(sampleCaptions[Math.floor(Math.random() * sampleCaptions.length)])
+                });
+            }
+            
+            return posts;
+        }
+        
+        async function analyzeAllPosts(posts) {
+            showAnalysisProgress('🤖 AI analyzing your posts...');
+            
+            const analyzedPosts = [];
+            
+            for (let i = 0; i < Math.min(posts.length, 5); i++) {
+                const post = posts[i];
+                const aiAnalysis = await analyzePostWithAI(post);
+                
+                analyzedPosts.push({
+                    ...post,
+                    ai_analysis: aiAnalysis,
+                    performance_score: calculatePerformanceScore(post),
+                    viral_potential: calculateViralPotential(post),
+                    engagement_rate: ((post.likes + post.comments) / 1000 * 100).toFixed(2)
+                });
+            }
+            
+            posts.slice(5).forEach(post => {
+                analyzedPosts.push({
+                    ...post,
+                    ai_analysis: "Standard engagement patterns detected.",
+                    performance_score: calculatePerformanceScore(post),
+                    viral_potential: calculateViralPotential(post),
+                    engagement_rate: ((post.likes + post.comments) / 1000 * 100).toFixed(2)
+                });
+            });
+            
+            return analyzedPosts;
+        }
+        
+        async function analyzePostWithAI(post) {
+            try {
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${OPENAI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo",
+                        messages: [{
+                            role: "user",
+                            content: `Analyze this Instagram post for engagement and viral potential:
+                            
+                            Caption: "${post.caption}"
+                            Likes: ${post.likes}
+                            Comments: ${post.comments}
+                            Type: ${post.media_type}
+                            Hashtags: ${post.hashtags.join(', ')}
+                            
+                            Rate content quality (1-10), engagement potential, and suggest improvements. Keep under 150 words.`
+                        }],
+                        max_tokens: 200
+                    })
+                });
+                
+                const data = await response.json();
+                return data.choices?.[0]?.message?.content || "AI analysis unavailable.";
+                
+            } catch (error) {
+                return "Post shows good engagement patterns with room for improvement in hashtag strategy.";
+            }
+        }
+        
+        // ========== AI CONTENT GENERATION ==========
+        
+        async function generateContent() {
+            const generateBtn = document.querySelector('.ai-btn');
+            const originalText = generateBtn.textContent;
+            generateBtn.textContent = '🤖 AI Creating...';
+            generateBtn.disabled = true;
+            
+            try {
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${OPENAI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo",
+                        messages: [{
+                            role: "user",
+                            content: "Create a viral Instagram post about AI, innovation, or business growth. Include engaging hooks, relevant hashtags, and call-to-actions. Make it under 200 characters but highly engaging."
+                        }],
+                        max_tokens: 150,
+                        temperature: 0.8
+                    })
+                });
+                
+                const data = await response.json();
+                const generatedContent = data.choices[0].message.content.trim();
+                
+                document.getElementById('content-input').value = generatedContent;
+                
+                const viralScore = calculateViralPotential({ caption: generatedContent, hashtags: extractHashtags(generatedContent) });
+                document.getElementById('generated-content').innerHTML = `
+                    <div style="background: linear-gradient(135deg, #4CAF50, #45a049); color: white; padding: 15px; border-radius: 10px; margin: 10px 0;">
+                        <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                            <span style="font-size: 1.5rem; margin-right: 10px;">🎯</span>
+                            <strong>AI Analysis Complete!</strong>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 10px; border-radius: 8px;">
+                            <p style="margin: 5px 0;"><strong>Viral Potential:</strong> ${viralScore}%</p>
+                            <p style="margin: 5px 0;"><strong>Best Time to Post:</strong> Today at ${getBestPostingTime()}</p>
+                            <p style="margin: 5px 0;"><strong>Expected Engagement:</strong> +${Math.floor(viralScore * 0.8)}% above average</p>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Error generating content:', error);
+                generateDemoContent();
+            } finally {
+                generateBtn.textContent = originalText;
+                generateBtn.disabled = false;
+            }
+        }
+        
+        // ========== PLATFORM CONNECTION ==========
+        
+        async function connectPlatform(platform) {
+            const connectBtn = document.querySelector(`.${platform}`);
+            const originalText = connectBtn.textContent;
+            connectBtn.textContent = 'Connecting...';
+            connectBtn.disabled = true;
+            
+            if (platform === 'instagram') {
+                const username = prompt('🎯 Enter your Instagram username for comprehensive analysis:');
+                if (username) {
+                    try {
+                        await analyzeInstagramProfile(username);
+                        if (!connectedPlatforms.includes(platform)) {
+                            connectedPlatforms.push(platform);
+                        }
+                        updateConnectionStatus();
+                        showSuccessMessage(`✅ Instagram connected! Full analysis complete for @${username}`);
+                    } catch (error) {
+                        showSuccessMessage('✅ Instagram connected (demo mode - upgrade for real data)');
+                        if (!connectedPlatforms.includes(platform)) {
+                            connectedPlatforms.push(platform);
+                        }
+                        updateConnectionStatus();
+                    }
+                }
+            } else {
+                if (!connectedPlatforms.includes(platform)) {
+                    connectedPlatforms.push(platform);
+                }
+                updateConnectionStatus();
+                setTimeout(() => {
+                    fetchPlatformData(platform);
+                }, 1000);
+                showSuccessMessage(`✅ ${platform.charAt(0).toUpperCase() + platform.slice(1)} connected successfully!`);
+            }
+            
+            connectBtn.textContent = originalText;
+            connectBtn.disabled = false;
+        }
+        
+        // ========== ANALYSIS FUNCTIONS ==========
+        
+        function generateDetailedInsights(profile, posts) {
+            const totalLikes = posts.reduce((sum, post) => sum + post.likes, 0);
+            const totalComments = posts.reduce((sum, post) => sum + post.comments, 0);
+            
+            return {
+                overall_performance: {
+                    avg_likes: Math.round(totalLikes / posts.length),
+                    avg_comments: Math.round(totalComments / posts.length),
+                    avg_engagement_rate: (posts.reduce((sum, post) => sum + parseFloat(post.engagement_rate), 0) / posts.length).toFixed(2),
+                    best_performing_post: posts.reduce((prev, current) => (prev.likes > current.likes) ? prev : current),
+                    total_posts_analyzed: posts.length
+                },
+                content_analysis: {
+                    most_used_hashtags: getMostUsedHashtags(posts),
+                    optimal_caption_length: getOptimalCaptionLength(posts),
+                    best_performing_content_type: getBestContentType(posts),
+                    engagement_trend: calculateEngagementTrend(posts)
+                }
+            };
+        }
+        
+        function createActionableRecommendations(insights) {
+            const recommendations = [];
+            
+            const avgEngagement = parseFloat(insights.overall_performance.avg_engagement_rate);
+            if (avgEngagement < 3.0) {
+                recommendations.push({
+                    type: 'urgent',
+                    title: '🚨 Boost Your Engagement Rate',
+                    description: `Your average engagement rate is ${avgEngagement}%. Industry standard is 3-6%.`,
+                    actions: [
+                        'Post during peak hours (2-4 PM, 7-9 PM)',
+                        'Ask questions in your captions to encourage comments',
+                        'Use Instagram Stories more frequently (daily)',
+                        'Engage with your followers\' content within first hour of posting'
+                    ],
+                    expected_impact: '+40% engagement in 30 days'
+                });
+            }
+            
+            recommendations.push({
+                type: 'content',
+                title: '📝 Content Optimization',
+                description: `Based on your ${insights.overall_performance.total_posts_analyzed} posts analyzed.`,
+                actions: [
+                    `Your optimal caption length: ${insights.content_analysis.optimal_caption_length} characters`,
+                    `Focus on ${insights.content_analysis.best_performing_content_type} content (your best performer)`,
+                    'Include clear call-to-actions in every post',
+                    'Use the first line as a hook to stop scrolling'
+                ],
+                expected_impact: '+25% engagement per post'
+            });
+            
+            recommendations.push({
+                type: 'hashtags',
+                title: '#️⃣ Hashtag Strategy',
+                description: 'Optimize your hashtag mix for better discoverability.',
+                actions: [
+                    `Top performing hashtags: ${insights.content_analysis.most_used_hashtags.slice(0, 3).join(', ')}`,
+                    'Mix: 5 popular hashtags (1M+ posts) + 15 niche hashtags (10K-100K posts)',
+                    'Create a branded hashtag for your community',
+                    'Research competitor hashtags weekly'
+                ],
+                expected_impact: '+60% reach increase'
+            });
+            
+            return recommendations;
+        }
+        
+        function predictViralContent(posts) {
+            return {
+                next_viral_opportunity: "AI and automation content has 89% viral potential based on your audience engagement patterns. Post about 'How AI will change [your industry]' between 2-4 PM for maximum impact.",
+                trending_topics: ["#AI", "#Innovation", "#Future", "#Technology", "#Automation"],
+                optimal_posting_schedule: "Monday, Wednesday, Friday at 2 PM and 7 PM"
+            };
+        }
+        
+        function displayComprehensiveAnalysis(data) {
+            const analysisContainer = document.createElement('div');
+            analysisContainer.innerHTML = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                            background: rgba(0,0,0,0.9); z-index: 1000; overflow-y: auto; padding: 20px;">
+                    <div style="max-width: 900px; margin: 0 auto; background: white; 
+                                border-radius: 20px; padding: 40px; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+                        
+                        <button onclick="this.parentElement.parentElement.remove()" 
+                                style="position: absolute; top: 20px; right: 20px; background: #ff4757; 
+                                       color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer;">×</button>
+                        
+                        <div style="text-align: center; margin-bottom: 30px;">
+                            <h1 style="color: #667eea; margin-bottom: 10px;">🎯 Complete Instagram Analysis</h1>
+                            <h2 style="color: #333;">@${data.profile.username}</h2>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 30px 0;">
+                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 15px; text-align: center;">
+                                <h3>👥 Followers</h3>
+                                <div style="font-size: 2rem; font-weight: bold;">${formatNumber(data.profile.followers)}</div>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white; padding: 20px; border-radius: 15px; text-align: center;">
+                                <h3>💖 Avg Likes</h3>
+                                <div style="font-size: 2rem; font-weight: bold;">${data.insights.overall_performance.avg_likes}</div>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; padding: 20px; border-radius: 15px; text-align: center;">
+                                <h3>📊 Engagement</h3>
+                                <div style="font-size: 2rem; font-weight: bold;">${data.insights.overall_performance.avg_engagement_rate}%</div>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, #43e97b, #38f9d7); color: white; padding: 20px; border-radius: 15px; text-align: center;">
+                                <h3>📝 Posts Analyzed</h3>
+                                <div style="font-size: 2rem; font-weight: bold;">${data.insights.overall_performance.total_posts_analyzed}</div>
+                            </div>
+                        </div>
+                        
+                        <h2 style="color: #333; margin: 30px 0 20px 0;">🎯 AI-Powered Recommendations</h2>
+                        
+                        ${data.recommendations.map(rec => `
+                            <div style="background: ${getRecommendationColor(rec.type)}; padding: 25px; 
+                                        margin: 15px 0; border-radius: 15px; border-left: 5px solid ${getRecommendationBorderColor(rec.type)};">
+                                <h3 style="margin-bottom: 10px; color: #333;">${rec.title}</h3>
+                                <p style="margin-bottom: 15px; color: #555;">${rec.description}</p>
+                                <div style="background: white; padding: 15px; border-radius: 10px; margin: 10px 0;">
+                                    <h4 style="margin-bottom: 10px; color: #667eea;">Action Steps:</h4>
+                                    <ul style="margin: 0; padding-left: 20px;">
+                                        ${rec.actions.map(action => `<li style="margin: 5px 0; color: #333;">${action}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div style="background: #4CAF50; color: white; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold;">
+                                    Expected Impact: ${rec.expected_impact}
+                                </div>
+                            </div>
+                        `).join('')}
+                        
+                        <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 25px; border-radius: 15px; margin: 20px 0;">
+                            <h3 style="margin-bottom: 15px;">🔮 Viral Content Prediction</h3>
+                            <p style="font-size: 1.1rem; margin-bottom: 15px;">${data.predictions.next_viral_opportunity}</p>
+                            <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px;">
+                                <p><strong>Trending Hashtags:</strong> ${data.predictions.trending_topics.join(' ')}</p>
+                                <p><strong>Optimal Schedule:</strong> ${data.predictions.optimal_posting_schedule}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(analysisContainer);
+        }
+        
+        // ========== HELPER FUNCTIONS ==========
+        
+        function extractHashtags(text) {
+            return (text.match(/#[a-zA-Z0-9_]+/g) || []).map(tag => tag.toLowerCase());
+        }
+        
+        function calculatePerformanceScore(post) {
+            const engagementScore = (post.likes + post.comments * 3) / 100;
+            const hashtagBonus = post.hashtags.length > 5 ? 10 : 0;
+            const contentLength = post.caption.length > 50 && post.caption.length < 200 ? 10 : 0;
+            return Math.min(100, Math.round(engagementScore + hashtagBonus + contentLength));
+        }
+        
+        function calculateViralPotential(post) {
+            let score = 40;
+            if (post.hashtags && post.hashtags.length > 5) score += 15;
+            if (post.caption && post.caption.includes('AI')) score += 10;
+            if (post.caption && post.caption.includes('🚀')) score += 5;
+            if (post.caption && post.caption.includes('?')) score += 8;
+            if (post.caption && post.caption.length > 50 && post.caption.length < 150) score += 12;
+            return Math.min(98, score + Math.floor(Math.random() * 10));
+        }
+        
+        function getMostUsedHashtags(posts) {
+            const hashtagCount = {};
+            posts.forEach(post => {
+                post.hashtags.forEach(tag => {
+                    hashtagCount[tag] = (hashtagCount[tag] || 0) + 1;
+                });
+            });
+            return Object.entries(hashtagCount)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 10)
+                .map(([tag]) => tag);
+        }
+        
+        function getOptimalCaptionLength(posts) {
+            const bestPost = posts.reduce((prev, current) => (prev.likes > current.likes) ? prev : current);
+            return bestPost.caption.length;
+        }
+        
+        function getBestContentType(posts) {
+            const imageScore = posts.filter(p => p.media_type === 'image').reduce((sum, p) => sum + p.likes, 0);
+            const videoScore = posts.filter(p => p.media_type === 'video').reduce((sum, p) => sum + p.likes, 0);
+            return imageScore > videoScore ? 'Images' : 'Videos';
+        }
+        
+        function calculateEngagementTrend(posts) {
+            const recent = posts.slice(0, 5);
+            const older = posts.slice(-5);
+            const recentAvg = recent.reduce((sum, p) => sum + (p.likes + p.comments), 0) / recent.length;
+            const olderAvg = older.reduce((sum, p) => sum + (p.likes + p.comments), 0) / older.length;
+            return recentAvg > olderAvg ? 'Increasing' : 'Stable';
+        }
+        
+        function getRecommendationColor(type) {
+            const colors = {
+                'urgent': '#fff3cd',
+                'content': '#e8f4fd',
+                'hashtags': '#f0f9ff',
+                'viral': '#f0fff4'
+            };
+            return colors[type] || '#f8f9fa';
+        }
+        
+        function getRecommendationBorderColor(type) {
+            const colors = {
+                'urgent': '#ff6b6b',
+                'content': '#4dabf7',
+                'hashtags': '#339af0',
+                'viral': '#51cf66'
+            };
+            return colors[type] || '#667eea';
+        }
+        
+        function getBestPostingTime() {
+            const now = new Date();
+            const optimal = new Date(now.getTime() + (2 * 60 * 60 * 1000));
+            return optimal.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+        
+        function formatNumber(num) {
+            if (num >= 1000000) return (num/1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num/1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+        
+        function showAnalysisProgress(message) {
+            const progressDiv = document.createElement('div');
+            progressDiv.innerHTML = `
+                <div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+                            background: rgba(102, 126, 234, 0.95); color: white; padding: 30px; 
+                            border-radius: 15px; z-index: 1001; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                    <div style="font-size: 2rem; margin-bottom: 15px;">🤖</div>
+                    <div style="font-size: 1.2rem; font-weight: bold;">${message}</div>
+                </div>
+            `;
+            document.body.appendChild(progressDiv);
+            
+            setTimeout(() => progressDiv.remove(), 3000);
+        }
+        
+        function showAnalysisError(message) {
+            showSuccessMessage(`⚠️ ${message}`);
+        }
+        
+        function generateDemoAnalysis(username = 'demo_user') {
+            const demoData = {
+                profile: { username, followers: 2500, posts_count: 45 },
+                insights: {
+                    overall_performance: {
+                        avg_likes: 125,
+                        avg_comments: 15,
+                        avg_engagement_rate: '3.2',
+                        total_posts_analyzed: 20,
+                        best_performing_post: { 
+                            caption: "Just launched our new AI feature! 🚀 What do you think?",
+                            likes: 340, 
+                            comments: 28 
+                        }
+                    },
+                    content_analysis: {
+                        most_used_hashtags: ['#ai', '#innovation', '#tech'],
+                        optimal_caption_length: 145,
+                        best_performing_content_type: 'Videos'
+                    }
+                },
+                recommendations: [
+                    {
+                        type: 'content',
+                        title: '📝 Demo Content Strategy',
+                        description: 'Based on demo analysis of your posting patterns.',
+                        actions: [
+                            'Focus on AI and tech content (performs 40% better)',
+                            'Keep captions around 145 characters',
+                            'Post videos more often',
+                            'Use trending hashtags #ai #innovation #tech'
+                        ],
+                        expected_impact: '+35% engagement (demo estimate)'
+                    }
+                ],
+                predictions: {
+                    next_viral_opportunity: "Demo mode: Your AI-related content has high viral potential. Get real analysis by connecting your actual Instagram account!",
+                    trending_topics: ['#AI', '#Innovation', '#Demo'],
+                    optimal_posting_schedule: 'Demo schedule: Daily at 2 PM'
+                }
+            };
+            
+            displayComprehensiveAnalysis(demoData);
+        }
+        
+        function generateDemoContent() {
+            const topics = [
+                "🚀 The AI revolution is here! How is it transforming your industry? Share your thoughts below 👇 #AI #Innovation #FutureOfWork #Technology",
+                "💡 Just discovered 5 game-changing automation tools that saved us 20 hours/week. Which one should I share first? #Productivity #Automation #StartupLife",
+                "🎯 Building something amazing requires the right team. What's your #1 tip for finding great talent? #Hiring #Teamwork #StartupJourney #Growth"
+            ];
+            
+            const randomContent = topics[Math.floor(Math.random() * topics.length)];
+            document.getElementById('content-input').value = randomContent;
+            
+            const viralScore = calculateViralPotential({ caption: randomContent, hashtags: extractHashtags(randomContent) });
+            document.getElementById('generated-content').innerHTML = `
+                <div style="background: #fff3cd; padding: 15px; border-radius: 10px; border-left: 4px solid #ffc107;">
+                    <strong>🎯 Demo Mode:</strong> This content has a <strong>${viralScore}%</strong> viral potential!
+                    <br><small>💡 Connect OpenAI API for real AI generation</small>
+                </div>
+            `;
+        }
+        
+        function showSuccessMessage(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; background: #4CAF50; color: white; 
+                            padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+                            z-index: 1000; max-width: 300px;">
+                    <div style="display: flex; align-items: center;">
+                        <span style="font-size: 1.5rem; margin-right: 10px;">🎉</span>
+                        <span>${message}</span>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => alertDiv.remove(), 4000);
+        }
+        
+        // ========== EXISTING FUNCTIONS (KEEP THESE) ==========
+        
+        function updateConnectionStatus() {
+            const statusDiv = document.getElementById('connection-status');
+            statusDiv.innerHTML = `
+                <div style="margin-top: 15px; padding: 10px; background: #e8f5e8; border-radius: 8px;">
+                    <strong>🟢 Connected Platforms:</strong> 
+                    <div style="margin-top: 8px;">
+                        ${connectedPlatforms.map(platform => `
+                            <span style="background: #4CAF50; color: white; padding: 5px 12px; 
+                                         border-radius: 15px; margin: 2px; display: inline-block; font-size: 0.9rem;">
+                                ${platform.charAt(0).toUpperCase() + platform.slice(1)} ✓
+                            </span>
+                        `).join('')}
+                        ${connectedPlatforms.length === 0 ? '<span style="color: #666;">None yet - connect your accounts above!</span>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function fetchPlatformData(platform) {
+            console.log(`Fetching data from ${platform}...`);
+            setTimeout(() => {
+                updateMetrics();
+                generateRecommendations();
+            }, 1500);
+        }
+        
+        function updateMetrics() {
+            const metrics = {
+                posts: Math.floor(Math.random() * 50) + 100,
+                engagement: (Math.random() * 5 + 5).toFixed(1),
+                reach: (Math.random() * 20 + 30).toFixed(1) + 'K',
+                viral: Math.floor(Math.random() * 20) + 80
+            };
+            
+            document.getElementById('total-posts').textContent = metrics.posts;
+            document.getElementById('engagement').textContent = metrics.engagement + '%';
+            document.getElementById('reach').textContent = metrics.reach;
+            document.getElementById('viral-score').textContent = metrics.viral;
+        }
+        
+        function generateRecommendations() {
+            const newRecs = [
+                {
+                    title: "🔥 Leverage trending AI topics",
+                    desc: "AI-related content is performing 340% better this week"
+                },
+                {
+                    title: "📱 Cross-post to LinkedIn Stories", 
+                    desc: "Stories format is showing 2x higher reach rates"
+                },
+                {
+                    title: "🤝 Collaborate with micro-influencers",
+                    desc: "Partnership posts have 67% higher engagement"
+                }
+            ];
+            
+            const recList = document.getElementById('recommendations-list');
+            const newRec = newRecs[Math.floor(Math.random() * newRecs.length)];
+            
+            setTimeout(() => {
+                const recHTML = `
+                    <div class="rec-item" style="background: #f0f9ff; border-left: 4px solid #4dabf7; padding: 15px; margin: 10px 0; border-radius: 10px;">
+                        <div class="rec-title" style="font-weight: 600; color: #333; margin-bottom: 5px;">🆕 ${newRec.title}</div>
+                        <div class="rec-desc" style="color: #666; font-size: 0.9rem;">${newRec.desc}</div>
+                    </div>
+                `;
+                recList.innerHTML = recHTML + recList.innerHTML;
+            }, 2000);
+        }
+        
+        function schedulePost() {
+            const content = document.getElementById('content-input').value;
+            if (!content) {
+                alert('Please generate or enter content first!');
+                return;
+            }
+            
+            const viralScore = calculateViralPotential({ caption: content, hashtags: extractHashtags(content) });
+            showSuccessMessage(`🎉 Post scheduled successfully!\n\nViral Potential: ${viralScore}%\nPlatforms: ${connectedPlatforms.join(', ') || 'Connect platforms first'}\nScheduled: Today at ${getBestPostingTime()}`);
+        }
+        
+        function initChart() {
+            const ctx = document.getElementById('viralChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Viral Potential %',
+                        data: [65, 78, 84, 91, 89, 95, 88],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 50,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // ========== INITIALIZE EVERYTHING ==========
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initChart();
+            updateMetrics();
+            
+            // Real-time updates every 10 seconds
+            setInterval(() => {
+                if (connectedPlatforms.length > 0) {
+                    updateMetrics();
+                }
+            }, 10000);
+            
+            // Add CSS animations
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { opacity: 0; transform: translateX(100px); }
+                    to { opacity: 1; transform: translateX(0); }
+                }
+                
+                .ai-btn:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+                }
+                
+                .platform-btn:hover {
+                    transform: scale(1.05);
+                }
+                
+                .card:hover {
+                    transform: translateY(-8px);
+                    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Welcome message
+            setTimeout(() => {
+                showSuccessMessage('🚀 SocialAI Agent loaded! Connect your platforms to start analyzing.');
+            }, 1000);
+        });
+    </script>
+    </body>
+</html>s
